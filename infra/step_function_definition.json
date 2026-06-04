@@ -1,0 +1,57 @@
+{
+  "Comment": "Pipeline de Procesamiento de Imagenes Serverless - Fan-Out y Fan-In",
+  "StartAt": "ProcesamientoParalelo",
+  "States": {
+    "ProcesamientoParalelo": {
+      "Type": "Parallel",
+      "Next": "ConsolidarReporte",
+      "Branches": [
+        {
+          "StartAt": "GenerarThumbnail",
+          "States": {
+            "GenerarThumbnail": {
+              "Type": "Task",
+              "Resource": "arn:aws:lambda:us-east-1:910345602026:function:procesador-thumbnail",
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "OptimizarWeb",
+          "States": {
+            "OptimizarWeb": {
+              "Type": "Task",
+              "Resource": "arn:aws:lambda:us-east-1:910345602026:function:procesador-web",
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "OptimizarMobile",
+          "States": {
+            "OptimizarMobile": {
+              "Type": "Task",
+              "Resource": "arn:aws:lambda:us-east-1:910345602026:function:procesador-mobile",
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "ExtraerMetadata",
+          "States": {
+            "ExtraerMetadata": {
+              "Type": "Task",
+              "Resource": "arn:aws:lambda:us-east-1:910345602026:function:procesador-metadata",
+              "End": true
+            }
+          }
+        }
+      ]
+    },
+    "ConsolidarReporte": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:910345602026:function:procesador-metadata",
+      "End": true
+    }
+  }
+}
